@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lscd-cloud",
+  "account_id": "34ae58388c684e66b6de44abf88b424d",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-28",
   "workers_dev": true,
