@@ -180,6 +180,7 @@ export default {
     const url = new URL(request.url)
 
     if (url.pathname === '/api/health') return json({ ok: true, service: 'lscd-cloud-api', runtime: 'cloudflare-workers' })
+    if (url.pathname === '/connect') return Response.redirect(`${url.origin}/`, 302)
 
     if (url.pathname === '/api/github/trending' && request.method === 'GET') return trendingProjects(url)
 
