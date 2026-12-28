@@ -87,6 +87,21 @@ const localizeCommands = (locale: CommandLocale): CommandItem[] => locale === 'e
   ? commands.map((item) => ({ ...item, ...(commandTranslations[item.slug] ?? {}) }))
   : commands
 
+async function commandsFor(env: Env, locale: CommandLocale) {
+  if (env.lscd_cloud) {
+    try {
+      const result = await env.lscd_cloud.prepare('SELECT slug, command, title, description, category, example, notes_json FROM commands ORDER BY sort_order').all<Record<string, unknown>>()
+      if (result.results.length) {
+        const rows = result.results.map((row) => ({ ...row, notes: JSON.parse(String(row.notes_json)) })) as unknown as CommandItem[]
+        return locale === 'en' ? rows.map((item) => ({ ...item, ...(commandTranslations[item.slug] ?? {}) })) : rows
+      }
+    } catch {
+      // Older deployments can continue serving the typed source data until migration is applied.
+    }
+  }
+  return localizeCommands(locale)
+}
+
 const scriptFromRow = (row: Record<string, unknown>): ScriptItem => ({
   id: String(row.id), slug: String(row.slug), title: String(row.title), description: String(row.description), command: String(row.command),
   language: String(row.language), author: String(row.author_login), status: row.status === 'approved' ? 'approved' : 'pending', createdAt: String(row.created_at),
@@ -262,7 +277,8 @@ export default {
       const query = url.searchParams.get('q')?.trim().toLowerCase() ?? ''
       const category = url.searchParams.get('category') ?? ''
       const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'zh'
-      const results = localizeCommands(locale).filter((item) => {
+      const source = await commandsFor(env, locale)
+      const results = source.filter((item) => {
         const searchable = [item.command, item.title, item.description, ...item.notes].join(' ').toLowerCase()
         return (!query || searchable.includes(query)) && (!category || item.category === category)
       })
@@ -272,7 +288,7 @@ export default {
     if (url.pathname.startsWith('/api/commands/') && request.method === 'GET') {
       const slug = url.pathname.split('/').pop()
       const locale = url.searchParams.get('lang') === 'en' ? 'en' : 'zh'
-      const command = localizeCommands(locale).find((item) => item.slug === slug)
+      const command = (await commandsFor(env, locale)).find((item) => item.slug === slug)
       return command ? json({ data: command }) : json({ error: '命令不存在' }, { status: 404 })
     }
 
