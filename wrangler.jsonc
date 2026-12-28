@@ -1,26 +1,33 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "lscd-cloud",
-  "account_id": "34ae58388c684e66b6de44abf88b424d",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-12-28",
-  "workers_dev": true,
-  "vars": {
-    "GITHUB_OAUTH_REDIRECT_URI": "https://lscd.cloud/api/auth/github/callback"
-  },
-  "preview_urls": true,
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
-  },
-  "routes": [
-    {
-      "pattern": "lscd.cloud",
-      "custom_domain": true
-    }
-  ],
-  "observability": {
-    "enabled": true
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "lscd-cloud",
+	"account_id": "34ae58388c684e66b6de44abf88b424d",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-28",
+	"workers_dev": true,
+	"vars": {
+		"GITHUB_OAUTH_REDIRECT_URI": "https://lscd.cloud/api/auth/github/callback"
+	},
+	"preview_urls": true,
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application"
+	},
+	"routes": [
+		{
+			"pattern": "lscd.cloud",
+			"custom_domain": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "lscd_cloud",
+			"database_name": "lscd-cloud",
+			"database_id": "b6a6bd6a-f7c3-4b24-9cee-f89aeeb9fa00"
+		}
+	]
 }
