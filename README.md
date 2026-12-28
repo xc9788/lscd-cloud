@@ -8,11 +8,15 @@ LSCD Cloud 是一个开源的 Linux 与云计算命令工具站。项目从 `ls`
 
 ## 项目状态
 
-当前版本是可公开访问的初始化版本，包含：
+当前版本包含：
 
-- Linux / 云工具命令库
+- 17 个 Linux、网络、版本控制和云工具命令
 - 命令搜索和分类筛选
 - 一键复制示例命令
+- 本地收藏和随机命令
+- GitHub 热点项目自动采集与语言筛选
+- GitHub OAuth 登录会话接口
+- SSH 服务器连接命令生成器
 - Cloudflare Worker API
 - 响应式深色终端界面
 
@@ -82,7 +86,28 @@ GET /api/health
 GET /api/commands?q=grep
 GET /api/commands?category=文件系统
 GET /api/commands/:slug
+GET /api/github/trending?language=TypeScript
+GET /api/auth/github/start
+GET /api/auth/github/callback
+GET /api/auth/me
+POST /api/auth/logout
 ```
+
+### GitHub 登录配置
+
+在 GitHub OAuth App 中将 `https://lscd.cloud/api/auth/github/callback` 配置为 Authorization callback URL，然后通过 Wrangler 写入密钥：
+
+```bash
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put SESSION_SECRET
+```
+
+`GITHUB_OAUTH_REDIRECT_URI` 可以作为 Wrangler 环境变量配置。OAuth access token 不会写入浏览器，Worker 只保存带 HMAC 签名的短期用户会话 Cookie。
+
+GitHub 热点接口使用 GitHub Search API，按最近 7 天创建且获得 100+ stars 的仓库排序，并在 Worker 响应中缓存 15 分钟。未配置 OAuth 时，命令库、热点项目和 SSH 命令生成仍可正常使用。
+
+服务器连接助手只生成 `ssh` 命令并支持复制。浏览器端不会接触密码或私钥，真实连接由用户本机终端执行。后续如接入云端 Shell，需要单独的隔离运行环境、审计、资源限制和权限控制。
 
 当前命令数据保存在 `src/data/commands.ts`，Worker 会直接复用这份类型安全的数据。后续接入 D1 时，可以在不改变前端接口的情况下替换数据层。
 

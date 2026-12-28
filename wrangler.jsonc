@@ -5,6 +5,9 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-28",
   "workers_dev": true,
+  "vars": {
+    "GITHUB_OAUTH_REDIRECT_URI": "https://lscd.cloud/api/auth/github/callback"
+  },
   "preview_urls": true,
   "assets": {
     "directory": "./dist",
