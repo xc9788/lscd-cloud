@@ -7,93 +7,41 @@ export interface CommandItem {
   description: string
   category: CommandCategory
   example: string
+  examples: string[]
   notes: string[]
 }
 
 export const commands: CommandItem[] = [
-  {
-    slug: 'ls', command: 'ls', title: '列出目录内容',
-    description: '查看当前目录中的文件和文件夹，搭配参数可以显示隐藏文件、权限和大小。', category: '文件系统', example: 'ls -lah',
-    notes: ['-l 使用详细列表格式', '-a 显示隐藏文件', '-h 以易读单位显示大小'],
-  },
-  {
-    slug: 'cd', command: 'cd', title: '切换工作目录',
-    description: '在目录之间移动，是进入服务器项目和云端环境的第一步。', category: '文件系统', example: 'cd ~/projects/lscd-cloud',
-    notes: ['cd .. 返回上一级目录', 'cd ~ 返回用户主目录', 'pwd 查看当前目录'],
-  },
-  {
-    slug: 'pwd', command: 'pwd', title: '打印当前路径',
-    description: '确认当前所在的绝对路径，排查脚本和部署目录问题时很有用。', category: '文件系统', example: 'pwd',
-    notes: ['-L 显示逻辑路径', '-P 显示物理路径', '常与 cd 配合使用'],
-  },
-  {
-    slug: 'find', command: 'find', title: '查找文件和目录',
-    description: '按名称、类型、时间和大小查找文件，适合清理构建产物或定位配置文件。', category: '文件系统', example: 'find . -name "*.log" -type f',
-    notes: ['-name 按名称匹配', '-type f 只查找文件', '-mtime 按修改时间筛选'],
-  },
-  {
-    slug: 'cp', command: 'cp', title: '复制文件和目录',
-    description: '复制配置、备份文件或项目目录，递归复制目录时需要使用 -R。', category: '文件系统', example: 'cp -R ./config ./config.bak',
-    notes: ['-R 递归复制目录', '-i 覆盖前询问', '-v 显示复制过程'],
-  },
-  {
-    slug: 'grep', command: 'grep', title: '搜索文本内容',
-    description: '从文件或命令输出中筛选匹配内容，排查日志时尤其常用。', category: '文本处理', example: 'grep -R "error" ./logs',
-    notes: ['-R 递归搜索目录', '-n 显示匹配行号', '-i 忽略大小写'],
-  },
-  {
-    slug: 'sed', command: 'sed', title: '流式编辑文本',
-    description: '批量替换或删除文本行，适合在脚本中处理配置文件和日志。', category: '文本处理', example: 'sed -n "1,20p" README.md',
-    notes: ['-n 只输出明确打印的行', 's/old/new/g 全局替换', '-i 原地修改文件'],
-  },
-  {
-    slug: 'awk', command: 'awk', title: '按列处理文本',
-    description: '用字段和模式处理结构化文本，常用于日志统计与命令行报表。', category: '文本处理', example: "awk '{print $1, $NF}' access.log",
-    notes: ['$1 表示第一列', '$NF 表示最后一列', 'NR 表示当前行号'],
-  },
-  {
-    slug: 'jq', command: 'jq', title: '处理 JSON 数据',
-    description: '格式化、筛选和转换 API 返回的 JSON，是调试云端接口的常用工具。', category: '文本处理', example: 'curl -s https://api.github.com/repos/cloudflare/workers-sdk | jq .stargazers_count',
-    notes: ['.key 读取对象字段', '.[] 遍历数组', '-r 输出原始字符串'],
-  },
-  {
-    slug: 'curl', command: 'curl', title: '发起网络请求',
-    description: '从终端访问 HTTP 接口、检查响应或传输文件。', category: '网络工具', example: 'curl -I https://lscd.cloud',
-    notes: ['-I 只获取响应头', '-X 指定 HTTP 方法', '-s 静默显示进度信息'],
-  },
-  {
-    slug: 'dig', command: 'dig', title: '查询 DNS 记录',
-    description: '检查域名解析、TTL 和权威 DNS 响应，排查域名接入问题。', category: '网络工具', example: 'dig +short lscd.cloud A',
-    notes: ['+short 只输出结果', 'A 查询 IPv4 地址', 'NS 查询权威服务器'],
-  },
-  {
-    slug: 'ssh', command: 'ssh', title: '连接远程服务器',
-    description: '通过加密连接访问远程 Linux 主机，建议使用密钥认证而非密码。', category: '网络工具', example: 'ssh -p 22 ubuntu@203.0.113.10',
-    notes: ['-p 指定端口', '-i 指定私钥文件', '-L 建立本地端口转发'],
-  },
-  {
-    slug: 'top', command: 'top', title: '查看系统进程',
-    description: '实时观察 CPU、内存和进程状态，定位服务器负载异常的第一步。', category: '进程与系统', example: 'top -o %CPU',
-    notes: ['按 q 退出', '按 P 按 CPU 排序', '按 M 按内存排序'],
-  },
-  {
-    slug: 'df', command: 'df', title: '查看磁盘空间',
-    description: '查看挂载磁盘的剩余容量，部署失败或日志膨胀时优先检查。', category: '进程与系统', example: 'df -h',
-    notes: ['-h 使用易读单位', '-T 显示文件系统类型', 'df 与 du 结合定位空间占用'],
-  },
-  {
-    slug: 'git', command: 'git', title: '管理代码版本',
-    description: '创建提交、查看差异并同步远程仓库，是协作开发的基础工具。', category: '版本控制', example: 'git status && git log --oneline -5',
-    notes: ['status 查看工作区状态', 'diff 查看未提交差异', 'switch 切换分支'],
-  },
-  {
-    slug: 'docker', command: 'docker', title: '管理容器',
-    description: '查看镜像与容器状态，快速启动可复现的开发环境。', category: '容器与云', example: 'docker compose up -d',
-    notes: ['ps 查看运行中的容器', 'logs -f 跟踪容器日志', 'compose 管理多容器应用'],
-  },
-  {
-    slug: 'wrangler', command: 'wrangler', title: '管理 Cloudflare 项目',
-    description: '使用 Cloudflare 官方 CLI 开发、发布和查看 Worker。', category: '容器与云', example: 'wrangler deploy',
-    notes: ['dev 启动本地开发服务器', 'deploy 发布 Worker', 'tail 查看实时日志'],
-  },
+  { slug: 'ls', command: 'ls', title: '列出目录内容', description: '查看文件、权限、大小和隐藏条目。', category: '文件系统', example: 'ls -lah', examples: ['ls -lah', 'ls -lt', 'ls -d */'], notes: ['-l 使用详细列表格式', '-a 显示隐藏文件', '-h 以易读单位显示大小'] },
+  { slug: 'cd', command: 'cd', title: '切换工作目录', description: '在项目目录和远程服务器之间移动。', category: '文件系统', example: 'cd ~/projects/lscd-cloud', examples: ['cd ~/projects/lscd-cloud', 'cd ..', 'cd -'], notes: ['cd .. 返回上一级目录', 'cd - 返回上一个目录', 'pwd 查看当前目录'] },
+  { slug: 'pwd', command: 'pwd', title: '打印当前路径', description: '确认当前所在的绝对路径。', category: '文件系统', example: 'pwd', examples: ['pwd', 'pwd -P', 'printf "当前目录：%s\\n" "$PWD"'], notes: ['-L 显示逻辑路径', '-P 显示物理路径', '常与 cd 配合使用'] },
+  { slug: 'find', command: 'find', title: '查找文件和目录', description: '按名称、类型、时间和大小定位文件。', category: '文件系统', example: 'find . -name "*.log" -type f', examples: ['find . -name "*.log" -type f', 'find . -type f -mtime -1', 'find . -type f -size +100M'], notes: ['-name 按名称匹配', '-type f 只查找文件', '-mtime 按修改时间筛选'] },
+  { slug: 'cp', command: 'cp', title: '复制文件和目录', description: '复制配置、备份文件或项目目录。', category: '文件系统', example: 'cp -R ./config ./config.bak', examples: ['cp -R ./config ./config.bak', 'cp app.env app.env.bak', 'cp -p deploy.sh /tmp/'], notes: ['-R 递归复制目录', '-i 覆盖前询问', '-p 保留文件属性'] },
+  { slug: 'mv', command: 'mv', title: '移动或重命名', description: '移动文件并在同一目录中完成重命名。', category: '文件系统', example: 'mv ./dist ./release', examples: ['mv ./dist ./release', 'mv old.env .env', 'mv -- *.log ./archive/'], notes: ['-i 覆盖前询问', '-n 不覆盖已有文件', '移动目录不需要 -R'] },
+  { slug: 'mkdir', command: 'mkdir', title: '创建目录', description: '创建项目目录和多级目录结构。', category: '文件系统', example: 'mkdir -p ./logs/archive', examples: ['mkdir -p ./logs/archive', 'mkdir -m 700 ~/.ssh/backups', 'mkdir src tests docs'], notes: ['-p 自动创建父目录', '-m 指定初始权限', '一次创建多个目录'] },
+  { slug: 'rm', command: 'rm', title: '删除文件和目录', description: '删除临时文件，使用递归参数时务必确认路径。', category: '文件系统', example: 'rm -i ./tmp/debug.log', examples: ['rm -i ./tmp/debug.log', 'rm -rf ./dist', 'find ./logs -name "*.old" -delete'], notes: ['-i 删除前询问', '-r 递归删除目录', '生产环境避免直接使用 rm -rf'] },
+  { slug: 'chmod', command: 'chmod', title: '修改文件权限', description: '为脚本、密钥和目录设置合适的访问权限。', category: '文件系统', example: 'chmod 600 ~/.ssh/id_ed25519', examples: ['chmod 600 ~/.ssh/id_ed25519', 'chmod +x ./deploy.sh', 'chmod -R u=rwX,go=rX ./public'], notes: ['600 仅用户可读写', '+x 增加执行权限', '-R 递归修改目录'] },
+  { slug: 'grep', command: 'grep', title: '搜索文本内容', description: '从文件或命令输出中筛选匹配内容。', category: '文本处理', example: 'grep -Rni "error" ./logs', examples: ['grep -Rni "error" ./logs', 'docker logs api 2>&1 | grep -i timeout', 'grep -E "^(GET|POST) " access.log'], notes: ['-R 递归搜索目录', '-n 显示匹配行号', '-i 忽略大小写'] },
+  { slug: 'sed', command: 'sed', title: '流式编辑文本', description: '批量替换、打印或删除文本行。', category: '文本处理', example: 'sed -n "1,20p" README.md', examples: ['sed -n "1,20p" README.md', 'sed "s/http:/https:/g" urls.txt', 'sed -i.bak "/DEBUG/d" .env'], notes: ['-n 只输出明确打印的行', 's/old/new/g 全局替换', '-i 原地修改文件'] },
+  { slug: 'awk', command: 'awk', title: '按列处理文本', description: '按字段和模式处理日志与结构化文本。', category: '文本处理', example: "awk '{print $1, $NF}' access.log", examples: ["awk '{print $1, $NF}' access.log", "awk '$9 >= 500 {print $7}' access.log", "ps aux | awk 'NR > 1 {print $2, $11}'"], notes: ['$1 表示第一列', '$NF 表示最后一列', 'NR 表示当前行号'] },
+  { slug: 'jq', command: 'jq', title: '处理 JSON 数据', description: '格式化、筛选和转换 API 返回的 JSON。', category: '文本处理', example: 'curl -s https://api.github.com/repos/cloudflare/workers-sdk | jq .stargazers_count', examples: ['cat package.json | jq .scripts', 'jq -r ".items[] | .name" result.json', 'curl -s https://api.github.com/user | jq -r .login'], notes: ['.key 读取对象字段', '.[] 遍历数组', '-r 输出原始字符串'] },
+  { slug: 'cut', command: 'cut', title: '截取文本字段', description: '从分隔文本中提取固定列或字符范围。', category: '文本处理', example: "cut -d: -f1 /etc/passwd", examples: ['cut -d: -f1 /etc/passwd', 'cut -c1-80 README.md', 'git log --format="%h %s" | cut -c1-60'], notes: ['-d 指定分隔符', '-f 选择字段', '-c 选择字符范围'] },
+  { slug: 'sort', command: 'sort', title: '排序文本行', description: '按字典序、数字或字段排序输出。', category: '文本处理', example: 'sort -t, -k3,3nr users.csv', examples: ['sort names.txt', 'sort -h disk-usage.txt', 'sort -t, -k3,3nr users.csv'], notes: ['-n 按数字排序', '-r 倒序排列', '-k 指定排序字段'] },
+  { slug: 'uniq', command: 'uniq', title: '合并重复行', description: '统计或过滤相邻的重复文本，常与 sort 组合。', category: '文本处理', example: 'sort access.log | uniq -c | sort -nr', examples: ['sort access.log | uniq -c | sort -nr', 'uniq -d names.txt', 'history | awk "{print $2}" | sort | uniq -c'], notes: ['-c 显示重复次数', '-d 只显示重复行', '使用前通常先排序'] },
+  { slug: 'xargs', command: 'xargs', title: '批量传递参数', description: '把标准输入转换成命令参数，处理批量文件时很高效。', category: '文本处理', example: 'find . -name "*.tmp" -print0 | xargs -0 rm -i', examples: ['printf "a\\nb\\n" | xargs -n1 echo', 'find . -name "*.tmp" -print0 | xargs -0 rm -i', 'cat urls.txt | xargs -n1 curl -I'], notes: ['-n 限制每次参数数量', '-0 处理特殊文件名', '-P 并行执行任务'] },
+  { slug: 'curl', command: 'curl', title: '发起网络请求', description: '访问 HTTP 接口、检查响应或传输文件。', category: '网络工具', example: 'curl -I https://lscd.cloud', examples: ['curl -I https://lscd.cloud', 'curl -sS -X POST -H "content-type: application/json" -d @body.json https://api.example.com', 'curl -L -o release.tar.gz https://example.com/release.tar.gz'], notes: ['-I 只获取响应头', '-X 指定 HTTP 方法', '-sS 静默但保留错误'] },
+  { slug: 'wget', command: 'wget', title: '下载网络文件', description: '下载文件、递归镜像或在脚本中获取资源。', category: '网络工具', example: 'wget -O release.tar.gz https://example.com/release.tar.gz', examples: ['wget -O release.tar.gz https://example.com/release.tar.gz', 'wget -c https://example.com/large.iso', 'wget --spider https://lscd.cloud'], notes: ['-O 指定输出文件', '-c 断点续传', '--spider 只检查链接'] },
+  { slug: 'dig', command: 'dig', title: '查询 DNS 记录', description: '检查域名解析、TTL 和权威 DNS 响应。', category: '网络工具', example: 'dig +short lscd.cloud A', examples: ['dig +short lscd.cloud A', 'dig lscd.cloud MX', 'dig @1.1.1.1 lscd.cloud'], notes: ['+short 只输出结果', 'A 查询 IPv4 地址', 'NS 查询权威服务器'] },
+  { slug: 'ping', command: 'ping', title: '测试网络连通性', description: '通过 ICMP 或系统网络栈检查目标是否可达。', category: '网络工具', example: 'ping -c 4 lscd.cloud', examples: ['ping -c 4 lscd.cloud', 'ping -W 2 192.0.2.10', 'ping6 -c 4 ::1'], notes: ['-c 指定发送次数', '-W 设置等待时间', '不能替代端口连通性测试'] },
+  { slug: 'ss', command: 'ss', title: '查看网络连接', description: '查看监听端口、连接状态和对应进程。', category: '网络工具', example: 'ss -tulpn', examples: ['ss -tulpn', 'ss -s', 'ss -tn state established'], notes: ['-t TCP 连接', '-u UDP 连接', '-l 显示监听端口'] },
+  { slug: 'ssh', command: 'ssh', title: '连接远程服务器', description: '通过加密连接访问远程 Linux 主机。', category: '网络工具', example: 'ssh -p 22 ubuntu@203.0.113.10', examples: ['ssh -p 22 ubuntu@203.0.113.10', 'ssh -i ~/.ssh/prod_ed25519 deploy@example.com', 'ssh -L 8080:127.0.0.1:8080 user@example.com'], notes: ['-p 指定端口', '-i 指定私钥文件', '-L 建立本地端口转发'] },
+  { slug: 'top', command: 'top', title: '查看系统进程', description: '实时观察 CPU、内存和进程状态。', category: '进程与系统', example: 'top -o %CPU', examples: ['top -o %CPU', 'top -b -n 1 | head -20', 'top -p 1234'], notes: ['按 q 退出', '按 P 按 CPU 排序', '按 M 按内存排序'] },
+  { slug: 'ps', command: 'ps', title: '列出进程快照', description: '查看进程、用户、资源占用和启动命令。', category: '进程与系统', example: 'ps aux --sort=-%mem | head', examples: ['ps aux --sort=-%mem | head', 'ps -ef | grep node', 'ps -o pid,ppid,cmd -p 1234'], notes: ['a 显示其他用户进程', 'u 显示用户和资源信息', '-f 显示完整格式'] },
+  { slug: 'df', command: 'df', title: '查看磁盘空间', description: '查看挂载磁盘的剩余容量。', category: '进程与系统', example: 'df -h', examples: ['df -h', 'df -T /var', 'df -ih'], notes: ['-h 使用易读单位', '-T 显示文件系统类型', '-i 查看 inode 使用量'] },
+  { slug: 'du', command: 'du', title: '统计目录占用', description: '找出占用磁盘空间最多的目录和文件。', category: '进程与系统', example: 'du -h --max-depth=1 /var | sort -h', examples: ['du -h --max-depth=1 /var | sort -h', 'du -sh ./node_modules', 'du -ah . | sort -rh | head -20'], notes: ['-s 只显示总计', '-h 使用易读单位', '--max-depth 限制层级'] },
+  { slug: 'free', command: 'free', title: '查看内存使用', description: '查看物理内存、Swap 和缓存占用。', category: '进程与系统', example: 'free -h', examples: ['free -h', 'free -m -s 2', 'watch -n 1 free -h'], notes: ['-h 使用易读单位', '-s 定时刷新', '重点观察 available 而非 free'] },
+  { slug: 'systemctl', command: 'systemctl', title: '管理系统服务', description: '查看、启动和检查 Linux systemd 服务。', category: '进程与系统', example: 'systemctl status nginx --no-pager', examples: ['systemctl status nginx --no-pager', 'systemctl is-enabled docker', 'systemctl list-units --failed'], notes: ['status 查看服务状态', 'is-enabled 查看开机启动', 'list-units 列出服务单元'] },
+  { slug: 'git', command: 'git', title: '管理代码版本', description: '创建提交、查看差异并同步远程仓库。', category: '版本控制', example: 'git status && git log --oneline -5', examples: ['git status && git log --oneline -5', 'git diff -- src/main.ts', 'git switch -c feat/new-tool'], notes: ['status 查看工作区状态', 'diff 查看未提交差异', 'switch 切换分支'] },
+  { slug: 'docker', command: 'docker', title: '管理容器', description: '查看镜像与容器状态，启动可复现环境。', category: '容器与云', example: 'docker compose up -d', examples: ['docker compose up -d', 'docker ps --format "table {{.Names}}\\t{{.Status}}"', 'docker logs -f --tail 100 api'], notes: ['ps 查看运行中的容器', 'logs -f 跟踪容器日志', 'compose 管理多容器应用'] },
+  { slug: 'wrangler', command: 'wrangler', title: '管理 Cloudflare 项目', description: '使用 Cloudflare 官方 CLI 开发、发布和查看 Worker。', category: '容器与云', example: 'wrangler deploy', examples: ['wrangler deploy', 'wrangler dev --local', 'wrangler tail lscd-cloud'], notes: ['dev 启动本地开发服务器', 'deploy 发布 Worker', 'tail 查看实时日志'] },
 ]

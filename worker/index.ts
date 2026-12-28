@@ -90,9 +90,9 @@ const localizeCommands = (locale: CommandLocale): CommandItem[] => locale === 'e
 async function commandsFor(env: Env, locale: CommandLocale) {
   if (env.lscd_cloud) {
     try {
-      const result = await env.lscd_cloud.prepare('SELECT slug, command, title, description, category, example, notes_json FROM commands ORDER BY sort_order').all<Record<string, unknown>>()
+      const result = await env.lscd_cloud.prepare('SELECT slug, command, title, description, category, example, examples_json, notes_json FROM commands ORDER BY sort_order').all<Record<string, unknown>>()
       if (result.results.length) {
-        const rows = result.results.map((row) => ({ ...row, notes: JSON.parse(String(row.notes_json)) })) as unknown as CommandItem[]
+        const rows = result.results.map((row) => ({ ...row, notes: JSON.parse(String(row.notes_json)), examples: row.examples_json ? JSON.parse(String(row.examples_json)) : [String(row.example)] })) as unknown as CommandItem[]
         return locale === 'en' ? rows.map((item) => ({ ...item, ...(commandTranslations[item.slug] ?? {}) })) : rows
       }
     } catch {
@@ -164,6 +164,7 @@ async function trendingProjects(url: URL) {
     id: item.id,
     name: item.full_name,
     description: item.description,
+    summaryZh: `这是一个近期快速获得关注的 ${(item.language as string | null) || '开源'} 项目，目前约有 ${Number(item.stargazers_count || 0).toLocaleString('zh-CN')} 个 Star。`,
     url: item.html_url,
     stars: item.stargazers_count,
     forks: item.forks_count,

@@ -12,7 +12,6 @@ LSCD Cloud 是一个开源的 Linux 与云计算工具站。它把命令速查�
 - **GitHub 热点** `/trending`：通过 GitHub Search API 同步最近 7 天新建且快速获得关注的仓库，按语言筛选，Worker 缓存 15 分钟
 - **脚本社区** `/scripts`：D1 持久化脚本，提交后进入 pending 队列，审核通过后公开
 - **GitHub 账户** `/account`：OAuth 登录和 HMAC 签名会话，也识别 Cloudflare Access 注入的邮箱身份
-- **服务器连接** `/connect`：生成 SSH 连接命令，浏览器不接触密码和私钥
 - **受限 Shell** `/shell`：静态检查只读命令并生成 Sandbox 执行计划，Worker 不执行任意 Shell
 
 ## 页面
@@ -24,7 +23,6 @@ LSCD Cloud 是一个开源的 Linux 与云计算工具站。它把命令速查�
 | `/trending` | GitHub 热点项目 |
 | `/scripts` | 脚本分享和审核队列 |
 | `/account` | GitHub OAuth / Cloudflare Access 身份 |
-| `/connect` | SSH 连接命令生成器 |
 | `/shell` | 安全 Shell 计划器 |
 | `/about` | 项目架构和技术栈 |
 
